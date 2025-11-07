@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harendra Sir Digital Class</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://kit.fontawesome.com/a2e0d2bffb.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="./logo2.png" alt="Logo" />
+        <span>माँ शारदा टीचिंग सेंटर</span>
+      </div>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="./exam/exam1.html">Online Exam</a></li>
+        <li><a href="./notes/notes.html">Notes</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="./login/login.html">Login</a></li>
+      </ul>
+
+      <div class="hamburger" id="hamburger">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <header class="hero-section">
+    <div class="hero-content">
+      <h1 id="colorChange">Harendra Sir Digital Class</h1>
+      
+      <p>Smart online tuition for Class 8–12 — special focus on Math & Science. <br>
+💻 Online Classes | 🧾 Notes | 🧠 Exams | 🎯 All Subjects <br>
+Learn anytime, anywhere with expert guidance and digital resources.</p> <br>
+<p>हर दिन कुछ नया सीखो — यही असली डिजिटल क्लास है।</p>
+      <div class="cta-buttons">
+        <a href="#" class="btn">Take Admission</a>
+        <a href="tel:+919876543210" class="btn call">Call Me</a>
+        <a href="https://wa.me/919876543210" class="btn whatsapp">WhatsApp Me</a>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img src="./logo2-modified.png" alt="Teacher" />
+    </div>
+  </header>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section id="about" class="about">
+    <h2>About Harendra Sir Digital Class</h2>
+    <p>
+      Welcome to <b>Harendra Sir Digital Class</b> — the best destination for Class 9th & 10th students.
+      We focus on clear concepts, personal attention, and guaranteed success.
+    </p>
+    <ul>
+      <li>✔ Concept-based teaching</li>
+      <li>✔ Subject-wise notes & assignments</li>
+      <li>✔ Regular online exams</li>
+      <li>✔ Doubt sessions with Harendra Sir</li>
+    </ul>
+  </section>
+
+  <!-- ===== GALLERY ===== -->
+  <section class="gallery">
+    <h2>Our Successful Students</h2>
+    <div class="gallery-grid">
+      <img src="https://i.postimg.cc/HW8hmwFb/student1.jpg" alt="Student 1" />
+      <img src="https://i.postimg.cc/8PswJqkH/student2.jpg" alt="Student 2" />
+      <img src="https://i.postimg.cc/qvRh3RQJ/student3.jpg" alt="Student 3" />
+      <img src="https://i.postimg.cc/FzWcfP8h/student4.jpg" alt="Student 4" />
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="contact">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <a href="#">Home</a>
+        <a href="#about">About</a>
+        <a href="#">Online Exam</a>
+        <a href="#">Notes</a>
+        <a href="#contact">Contact</a>
+        <a href="#">Login</a>
+      </div>
+
+      <div class="footer-col">
+        <h3>Contact Info</h3>
+        <p>📞 +91 9876543210</p>
+        <p>✉️ info@harendrasir.com</p>
+        <p>🌐 www.harendrasir.com</p>
+        <div class="footer-buttons">
+          <a href="tel:+919876543210" class="btn call">Call Me</a>
+          <a href="https://wa.me/919876543210" class="btn whatsapp">WhatsApp Me</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3>Follow Us</h3>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-whatsapp"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+    <p class="copy">© 2025 NextGenix Software Solution. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    // ===== HAMBURGER MENU =====
+    const hamburger = document.getElementById("hamburger");
+    const navLinks = document.getElementById("navLinks");
+
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("active");
+      navLinks.classList.toggle("active");
+    });
+
+    // ===== COLOR CHANGE HEADING =====
+    const heading = document.getElementById("colorChange");
+    const colors = ["#ff007f", "#00bfff", "#ff6600", "#33cc33", "#9933ff"];
+    let idx = 0;
+    setInterval(() => {
+      heading.style.color = colors[idx];
+      idx = (idx + 1) % colors.length;
+    }, 2000);
+  </script>
+</body>
+</html>

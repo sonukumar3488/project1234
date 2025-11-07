@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>HarendraSir — Online Exam</title>
+<style>
+  /* Simple responsive styling (mobile-first) */
+  :root{ --primary:#003366; --accent:#0077cc; --ok:#00994d; --danger:#e63946; --card:#fff; --bg:#f4f8ff; }
+  *{box-sizing:border-box}
+  body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; margin:0; background:var(--bg); color:#111;}
+  .container{max-width:940px; margin:18px auto; padding:12px;}
+  .card{background:var(--card); border-radius:10px; padding:14px; box-shadow:0 6px 18px rgba(3,17,34,0.06); margin-bottom:14px;}
+  h1,h2{color:var(--primary); margin:6px 0;}
+  label{display:block; font-weight:600; margin:8px 0 6px;}
+  input[type="text"], input[type="tel"], select {width:100%; padding:10px; border-radius:8px; border:1px solid #d1d5db;}
+  .row{display:flex; gap:10px;}
+  .col{flex:1;}
+  button{padding:10px 14px; border-radius:8px; border:0; cursor:pointer;}
+  .btn-primary{background:var(--primary); color:#fff;}
+  .btn-ghost{background:#eef2ff; color:var(--primary); border:1px solid #d6e1ff;}
+  .btn-danger{background:var(--danger); color:#fff;}
+  .tiny{font-size:0.9rem; color:#555;}
+  .center{display:flex; align-items:center; justify-content:center;}
+  .hidden{display:none;}
+  #video, #capturedImg{width:100%; border-radius:8px; background:#000;}
+  .flex-between{display:flex; justify-content:space-between; align-items:center;}
+  .chapter{display:flex; gap:8px; align-items:center; padding:8px 0;}
+  .question{padding:12px 0; border-bottom:1px dashed #eee;}
+  .options label{display:block; padding:8px; margin:6px 0; border-radius:8px; background:#f8fafc; cursor:pointer;}
+  .timer{font-weight:700; color:var(--accent);}
+  .result-photo{width:120px; height:120px; object-fit:cover; border-radius:6px; border:2px solid #eee;}
+  table{width:100%; border-collapse:collapse;}
+  td, th{padding:8px; border:1px solid #f1f5f9;}
+  @media(min-width:800px){ .row{gap:16px} .card{padding:20px;} }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>HarendraSir — Online Exam</h1>
+
+  <!-- STEP 1: Student Info -->
+  <section id="step1" class="card">
+    <h2>1. Student Information</h2>
+    <form id="studentForm">
+      <div class="row">
+        <div class="col">
+          <label for="sname">Student Name</label>
+          <input id="sname" type="text" required placeholder="Full name" />
+        </div>
+        <div class="col">
+          <label for="sclass">Class</label>
+          <select id="sclass" required>
+            <option value="">Choose class</option>
+            <option value="9th">9th</option>
+            <option value="10th">10th</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="subject">Subject</label>
+      <select id="subject" required>
+        <option value="">Choose subject</option>
+        <option>Math</option>
+        <option>Science</option>
+        <option>Social Science</option>
+        <option>Hindi</option>
+        <option>Sanskrit</option>
+        <option>English</option>
+      </select>
+
+      <div class="row" style="margin-top:8px;">
+        <div class="col">
+          <label for="mobile">Mobile Number</label>
+          <input id="mobile" type="tel" inputmode="tel" placeholder="10 or 12 digit mobile" required />
+        </div>
+        <div class="col">
+          <label>Current Date & Time</label>
+          <input id="datetime" type="text" readonly />
+        </div>
+      </div>
+
+      <div style="margin-top:12px;" class="flex-between">
+        <div class="tiny">Please fill correct details — Harendra Sir will verify.</div>
+        <div>
+          <button type="button" id="toStep2" class="btn-primary">Next — Capture Photo</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- STEP 2: Camera capture and verify -->
+  <section id="step2" class="card hidden">
+    <h2>2. Capture Photo & Verify Info</h2>
+
+    <div id="cameraZone">
+      <video id="video" autoplay playsinline></video>
+      <img id="capturedImg" class="hidden" alt="captured photo" />
+    </div>
+
+    <div style="margin-top:10px;" class="flex-between">
+      <div>
+        <button type="button" id="startCam" class="btn-ghost">Start Camera</button>
+        <button type="button" id="captureBtn" class="btn-primary">Capture</button>
+        <button type="button" id="retakeBtn" class="btn-ghost hidden">Retake</button>
+      </div>
+      <div class="tiny">Captured photo will include timestamp.</div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label><input id="confirmCheck" type="checkbox" /> I confirm that all information is correct and will be verified by Harendra Sir</label>
+    </div>
+
+    <div style="margin-top:12px;" class="flex-between">
+      <button id="backToStep1" class="btn-ghost">Back</button>
+      <button id="startExamBtn" class="btn-primary" disabled>Start Exam</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: Exam -->
+  <section id="step3" class="card hidden">
+    <div class="flex-between">
+      <h2>3. Online Exam — 30 Questions (Total Marks: 100)</h2>
+      <div class="tiny">Time left: <span id="timer" class="timer">30:00</span></div>
+    </div>
+
+    <div id="questionsWrapper" style="margin-top:12px;"></div>
+
+    <div style="margin-top:12px;" class="flex-between">
+      <button id="submitExamBtn" class="btn-primary">Submit Exam</button>
+      <button id="cancelExamBtn" class="btn-ghost">Cancel</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: Result -->
+  <section id="step4" class="card hidden">
+    <h2>4. Result</h2>
+    <div class="row" style="align-items:center;">
+      <div style="flex:1">
+        <table>
+          <tbody>
+            <tr><th>Student Name</th><td id="r_name"></td></tr>
+            <tr><th>Class</th><td id="r_class"></td></tr>
+            <tr><th>Subject</th><td id="r_sub"></td></tr>
+            <tr><th>Mobile</th><td id="r_mobile"></td></tr>
+            <tr><th>Questions Attended</th><td id="r_attended"></td></tr>
+            <tr><th>Questions Skipped</th><td id="r_skipped"></td></tr>
+            <tr><th>Time Taken</th><td id="r_time"></td></tr>
+            <tr><th>Marks Scored</th><td id="r_marks"></td></tr>
+            <tr><th>Status</th><td id="r_status"></td></tr>
+            <tr><th>Timestamp</th><td id="r_timestamp"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="width:140px; text-align:center; margin-left:12px;">
+        <img id="r_photo" class="result-photo" alt="student photo"/>
+        <div style="margin-top:8px;">
+          <button id="downloadPhoto" class="btn-ghost">Download Photo</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;" class="flex-between">
+      <div>
+        <button id="sendWhatsapp" class="btn-primary">Send Result to WhatsApp</button>
+        <button id="copyResult" class="btn-ghost">Copy Result Text</button>
+      </div>
+      <div>
+        <button id="doneBtn" class="btn-primary">Finish</button>
+      </div>
+    </div>
+
+    <p class="tiny" style="margin-top:8px;">
+      Note: The app will open WhatsApp Web / App with a prefilled message. For photo attachment you must attach the downloaded photo manually in WhatsApp (browser security prevents auto-attaching images from a static page).
+    </p>
+  </section>
+</div>
+
+<script>
+/* ---------------------
+  Configuration
+  - teacherWhatsappNumber: set your number in international format without "+" or spaces, e.g. 919876543210
+  ---------------------- */
+const teacherWhatsappNumber = "ENTER_TEACHER_NUMBER_HERE"; // <-- replace this with your WhatsApp number
+
+/* ---------------------
+  Utility & state
+---------------------- */
+const state = {
+  student: null,
+  photoDataUrl: null,
+  startedAt: null,
+  endedAt: null,
+  answers: [], // index -> selected option index or null
+  timerInterval: null,
+  timeLimitSeconds: 30 * 60 // 30 minutes
+};
+
+/* ---------------------
+  Step 1 — datetime auto-fill
+---------------------- */
+function pad(n){return n<10?"0"+n:n}
+function nowString(){
+  const d=new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+document.getElementById('datetime').value = nowString();
+
+/* ---------------------
+  UI Elements
+---------------------- */
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const step3 = document.getElementById('step3');
+const step4 = document.getElementById('step4');
+
+const toStep2Btn = document.getElementById('toStep2');
+const startCamBtn = document.getElementById('startCam');
+const captureBtn = document.getElementById('captureBtn');
+const retakeBtn = document.getElementById('retakeBtn');
+const confirmCheck = document.getElementById('confirmCheck');
+const startExamBtn = document.getElementById('startExamBtn');
+const backToStep1 = document.getElementById('backToStep1');
+
+const video = document.getElementById('video');
+const capturedImg = document.getElementById('capturedImg');
+
+const questionsWrapper = document.getElementById('questionsWrapper');
+const timerEl = document.getElementById('timer');
+
+const submitExamBtn = document.getElementById('submitExamBtn');
+const cancelExamBtn = document.getElementById('cancelExamBtn');
+
+const r_name = document.getElementById('r_name');
+const r_class = document.getElementById('r_class');
+const r_sub = document.getElementById('r_sub');
+const r_mobile = document.getElementById('r_mobile');
+const r_attended = document.getElementById('r_attended');
+const r_skipped = document.getElementById('r_skipped');
+const r_time = document.getElementById('r_time');
+const r_marks = document.getElementById('r_marks');
+const r_status = document.getElementById('r_status');
+const r_photo = document.getElementById('r_photo');
+const r_timestamp = document.getElementById('r_timestamp');
+
+const downloadPhoto = document.getElementById('downloadPhoto');
+const sendWhatsapp = document.getElementById('sendWhatsapp');
+const copyResult = document.getElementById('copyResult');
+const doneBtn = document.getElementById('doneBtn');
+
+/* ---------------------
+  CAMERA: start / capture / retake
+---------------------- */
+let stream = null;
+startCamBtn.addEventListener('click', async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+    video.srcObject = stream;
+    video.classList.remove('hidden');
+    capturedImg.classList.add('hidden');
+    startCamBtn.classList.add('hidden');
+    captureBtn.classList.remove('hidden');
+  } catch(err) {
+    alert('Camera access failed: ' + (err.message || err));
+  }
+});
+
+captureBtn.addEventListener('click', ()=> {
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  // add timestamp on image
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(8, canvas.height - 36, 240, 30);
+  ctx.fillStyle = '#fff';
+  ctx.font = '16px sans-serif';
+  ctx.fillText(nowString(), 14, canvas.height - 14);
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  state.photoDataUrl = dataUrl;
+  capturedImg.src = dataUrl;
+  capturedImg.classList.remove('hidden');
+  video.classList.add('hidden');
+
+  // stop camera to save resources
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  captureBtn.classList.add('hidden');
+  retakeBtn.classList.remove('hidden');
+  startCamBtn.classList.remove('hidden');
+});
+
+retakeBtn.addEventListener('click', () => {
+  // restart camera
+  capturedImg.classList.add('hidden');
+  captureBtn.classList.remove('hidden');
+  retakeBtn.classList.add('hidden');
+  startCamBtn.classList.remove('hidden');
+  // auto-start camera again
+  startCamBtn.click();
+});
+
+/* ---------------------
+  Navigation Step1 -> Step2
+---------------------- */
+toStep2Btn.addEventListener('click', ()=>{
+  const name = document.getElementById('sname').value.trim();
+  const cls = document.getElementById('sclass').value;
+  const sub = document.getElementById('subject').value;
+  const mobile = document.getElementById('mobile').value.trim();
+  const datetime = document.getElementById('datetime').value;
+
+  if(!name || !cls || !sub || !mobile){ alert('Please complete all fields'); return; }
+  // basic mobile validation (digits)
+  if(!/^\d{10,12}$/.test(mobile)){ if(!confirm('Mobile looks unusual. Continue?')) return; }
+
+  state.student = { name, cls, sub, mobile, datetime };
+  // go to step 2
+  step1.classList.add('hidden');
+  step2.classList.remove('hidden');
+});
+
+/* ---------------------
+  enable start exam only when checkbox checked and photo captured
+---------------------- */
+confirmCheck.addEventListener('change', ()=>{
+  updateStartBtn();
+});
+function updateStartBtn(){
+  startExamBtn.disabled = !(confirmCheck.checked && state.photoDataUrl);
+}
+backToStep1.addEventListener('click', ()=>{
+  step2.classList.add('hidden');
+  step1.classList.remove('hidden');
+});
+
+/* ---------------------
+  start exam: prepare questions, answers array, timer
+---------------------- */
+const QUESTIONS = [
+  // 30 sample questions (you should replace/expand with real ones)
+  {q:"HTML stands for?", opts:["Hyper Text Markup Language","HighText Machine","Hyperlinks and Text Markup","None"], a:0},
+  {q:"Which tag inserts an image?", opts:["<img>","<image>","<src>","<picture>"], a:0},
+  {q:"CSS stands for?", opts:["Cascading Style Sheets","Computer Style Sheets","Creative Style System","None"], a:0},
+  {q:"Which property changes text color?", opts:["color","font-color","text-color","fg"], a:0},
+  {q:"JavaScript is used for?", opts:["Web interactivity","Styling pages","Database","Server only"], a:0},
+  {q:"Which HTML element for links?", opts:["a","link","href","anchor"], a:0},
+  {q:"Box model includes?", opts:["margin, border, padding, content","only padding","only margin","none"], a:0},
+  {q:"Which tag creates a table row?", opts:["tr","td","th","table"], a:0},
+  {q:"Use developer tools by pressing?", opts:["F12","F5","Ctrl+S","Alt+F4"], a:0},
+  {q:"Which keyword declares variable in JS?", opts:["let","var","const","All of these"], a:3},
+  // repeat & variations to make 30 questions (for demo)
+];
+while(QUESTIONS.length < 30){
+  // duplicate earlier with small change so total = 30
+  const base = QUESTIONS[QUESTIONS.length % 10];
+  QUESTIONS.push({...base});
+}
+
+/* helper to format time seconds -> mm:ss */
+function formatSeconds(s){
+  const m = Math.floor(s/60); const sec = s%60;
+  return `${m}:${sec<10? '0'+sec: sec}`;
+}
+
+startExamBtn.addEventListener('click', () => {
+  if(!state.photoDataUrl){
+    alert('Please capture a photo first.');
+    return;
+  }
+  // save student & photo into sessionStorage so exam page can trust it
+  sessionStorage.setItem('exam_student', JSON.stringify(state.student));
+  sessionStorage.setItem('exam_photo', state.photoDataUrl);
+
+  // initialize answers as null
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.startedAt = Date.now();
+
+  // render questions
+  renderQuestions();
+
+  // show step3
+  step2.classList.add('hidden');
+  step3.classList.remove('hidden');
+
+  // start timer
+  startTimer(state.timeLimitSeconds);
+});
+
+function renderQuestions(){
+  questionsWrapper.innerHTML = '';
+  QUESTIONS.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `<h3>${i+1}. ${q.q}</h3>
+      <div class="options" id="opts${i}">
+        ${q.opts.map((op,idx)=>`<label><input type="radio" name="q${i}" value="${idx}" data-i="${i}"> ${op}</label>`).join('')}
+      </div>`;
+    questionsWrapper.appendChild(div);
+  });
+
+  // add event listeners for option selects
+  questionsWrapper.querySelectorAll('input[type=radio]').forEach(r => {
+    r.addEventListener('change', (e)=>{
+      const i = Number(e.target.dataset.i);
+      state.answers[i] = Number(e.target.value);
+    });
+  });
+}
+
+/* ---------------------
+  Timer
+---------------------- */
+let remainingSeconds = state.timeLimitSeconds;
+function startTimer(seconds){
+  remainingSeconds = seconds;
+  updateTimerUI();
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(()=>{
+    remainingSeconds--;
+    updateTimerUI();
+    if(remainingSeconds <= 0){
+      clearInterval(state.timerInterval);
+      alert('Time is up — exam will be submitted automatically.');
+      submitExam();
+    }
+  }, 1000);
+}
+function updateTimerUI(){
+  timerEl.textContent = formatSeconds(remainingSeconds);
+}
+
+/* ---------------------
+  Submit exam
+---------------------- */
+submitExamBtn.addEventListener('click', ()=> {
+  if(!confirm('Submit exam now? You cannot change answers after submit.')) return;
+  submitExam();
+});
+
+cancelExamBtn.addEventListener('click', ()=> {
+  if(confirm('Cancel exam and return to start?')) {
+    // reset and return to step1
+    location.reload();
+  }
+});
+
+function submitExam(){
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  state.endedAt = Date.now();
+
+  // scoring: total marks 100, per question weight:
+  const perQ = 100 / QUESTIONS.length;
+  let correct = 0, attempted = 0;
+  for(let i=0;i<QUESTIONS.length;i++){
+    const ans = state.answers[i];
+    if(ans === null) continue;
+    attempted++;
+    if(ans === QUESTIONS[i].a) correct++;
+  }
+  const skipped = QUESTIONS.length - attempted;
+  const rawMarks = correct * perQ;
+  const marks = Math.round(rawMarks); // round to nearest
+  const status = marks > 40 ? 'Pass' : 'Fail';
+  const timeTakenMs = state.endedAt - state.startedAt;
+  const timeTakenSec = Math.round(timeTakenMs / 1000);
+  const timeTakenStr = `${Math.floor(timeTakenSec/60)}m ${timeTakenSec%60}s`;
+  const timestamp = new Date(state.endedAt).toLocaleString();
+
+  // prepare result object
+  const result = {
+    student: state.student,
+    correct, attempted, skipped, marks, status, timeTakenStr, timestamp,
+    photo: state.photoDataUrl
+  };
+
+  // show result UI
+  showResult(result);
+}
+
+/* ---------------------
+  Show result
+---------------------- */
+function showResult(res){
+  r_name.textContent = res.student.name;
+  r_class.textContent = res.student.cls;
+  r_sub.textContent = res.student.sub;
+  r_mobile.textContent = res.student.mobile;
+  r_attended.textContent = res.attempted;
+  r_skipped.textContent = res.skipped;
+  r_time.textContent = res.timeTakenStr;
+  r_marks.textContent = res.marks + ' / 100';
+  r_status.textContent = res.status;
+  r_timestamp.textContent = res.timestamp;
+  r_photo.src = res.photo;
+  // show step4
+  step3.classList.add('hidden');
+  step4.classList.remove('hidden');
+
+  // prepare downloadable photo link
+  downloadPhoto.onclick = () => {
+    downloadDataUrl(res.photo, `${res.student.name.replace(/\s+/g,'_')}_photo.jpg`);
+  };
+
+  // send WhatsApp button
+  sendWhatsapp.onclick = () => {
+    sendResultToWhatsapp(res);
+  };
+
+  copyResult.onclick = () => {
+    const text = buildResultText(res);
+    navigator.clipboard.writeText(text).then(()=> alert('Result copied to clipboard — you can paste in WhatsApp'), ()=> alert('Copy failed'));
+  };
+
+  doneBtn.onclick = () => {
+    alert('Exam flow finished. Returning to start.');
+    location.reload();
+  };
+}
+
+/* ---------------------
+  Build result text for WhatsApp / copy
+---------------------- */
+function buildResultText(res){
+  return [
+    `HarendraSir — Exam Result`,
+    `Name: ${res.student.name}`,
+    `Class: ${res.student.cls}`,
+    `Subject: ${res.student.sub}`,
+    `Mobile: ${res.student.mobile}`,
+    `Questions Attended: ${res.attempted}`,
+    `Questions Skipped: ${res.skipped}`,
+    `Time Taken: ${res.timeTakenStr}`,
+    `Marks: ${res.marks} / 100`,
+    `Status: ${res.status}`,
+    `Timestamp: ${res.timestamp}`,
+    `\nNote: Photo attached separately if needed.`
+  ].join('\n');
+}
+
+/* ---------------------
+  WhatsApp: open prefilled message
+  - Cannot attach image automatically from static page
+  - We open WhatsApp Web/App with message; teacher must attach photo manually if needed
+---------------------- */
+function sendResultToWhatsapp(res){
+  if(!teacherWhatsappNumber || teacherWhatsappNumber.includes('ENTER')) {
+    if(!confirm('Teacher WhatsApp number not configured. Do you want to enter it now?')) return;
+    const num = prompt('Enter teacher WhatsApp number in international format (e.g. 919876543210):');
+    if(!num) return;
+    // NOTE: user must edit the top config in the file to persist number
+    // use the entered number for this send
+    openWhatsApp(num, buildResultText(res));
+    return;
+  }
+  openWhatsApp(teacherWhatsappNumber, buildResultText(res));
+}
+
+function openWhatsApp(number, text){
+  // make clean number (remove +, spaces)
+  const clean = String(number).replace(/\D/g,'');
+  const encoded = encodeURIComponent(text);
+  const waUrl = `https://api.whatsapp.com/send?phone=${clean}&text=${encoded}`;
+  window.open(waUrl, '_blank');
+}
+
+/* ---------------------
+  Helper: download dataURL
+---------------------- */
+function downloadDataUrl(dataUrl, filename){
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+/* ---------------------
+  When user toggles checkbox and photo exists, enable startExam button
+---------------------- */
+setInterval(()=>{ // small watch to update start button status
+  updateStartBtn();
+}, 300);
+
+/* ---------------------
+  Basic: prevent leaving mid-exam accidentally
+---------------------- */
+window.addEventListener('beforeunload', (e) => {
+  if(!step4.classList.contains('hidden')) return;
+  if(!step3.classList.contains('hidden')){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>

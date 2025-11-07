@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harendra Sir | Teacher Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f4f8ff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header.dashboard-header {
+      background: #003366;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      margin: 0;
+    }
+
+    .logout-btn {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: #e60000;
+    }
+
+    main.dashboard {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .section h2 {
+      color: #003366;
+      margin-bottom: 10px;
+    }
+
+    .chapter-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .chapter-card {
+      background: #eaf0ff;
+      border-left: 5px solid #003366;
+      padding: 12px 15px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-3px);
+      background: #dce5ff;
+    }
+
+    .chapter-card h3 {
+      color: #003366;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: 0.3s;
+    }
+
+    .btn-view {
+      background: #0055cc;
+      color: white;
+    }
+
+    .btn-view:hover {
+      background: #003c99;
+    }
+
+    .btn-download {
+      background: #00994d;
+      color: white;
+    }
+
+    .btn-download:hover {
+      background: #007a3d;
+    }
+
+    .student-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .student-table th, .student-table td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .student-table th {
+      background: #003366;
+      color: #fff;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.1rem; }
+      .btn { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="dashboard-header">
+    <h1>माँ शारदा टीचिंग सेंटर 👨‍🏫</h1>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </header>
+
+  <main class="dashboard">
+    <!-- Chapter PPT Section -->
+    <section class="section">
+      <h2>📘 Chapter-wise PPTs</h2>
+      <div class="chapter-list">
+        <!-- You can replace these with your Google Drive links -->
+        <div class="chapter-card">
+          <h3>Chapter 1 – Introduction</h3>
+          <div class="btn-group">
+            <button class="btn btn-view" onclick="openLink('https://docs.google.com/presentation/d/1HdJhjjHzh6wy6pevZjyVTZ3apgB20CxyDhMT020_Ux0/preview')">View PPT</button>
+            <button class="btn btn-download" onclick="openLink('https://drive.google.com/uc?export=download&id=1HdJhjjHzh6wy6pevZjyVTZ3apgB20CxyDhMT020_Ux0')">Download PPT</button>
+          </div>
+        </div>
+
+        <div class="chapter-card">
+          <h3>Chapter 2 – HTML Basics</h3>
+          <div class="btn-group">
+            <button class="btn btn-view" onclick="openLink('https://docs.google.com/presentation/d/CHAPTER2_ID/preview')">View PPT</button>
+            <button class="btn btn-download" onclick="openLink('https://drive.google.com/uc?export=download&id=CHAPTER2_ID')">Download PPT</button>
+          </div>
+        </div>
+
+        <div class="chapter-card">
+          <h3>Chapter 3 – CSS Layout</h3>
+          <div class="btn-group">
+            <button class="btn btn-view" onclick="openLink('https://docs.google.com/presentation/d/CHAPTER3_ID/preview')">View PPT</button>
+            <button class="btn btn-download" onclick="openLink('https://drive.google.com/uc?export=download&id=CHAPTER3_ID')">Download PPT</button>
+          </div>
+        </div>
+
+        <!-- Add more chapters 4–10 the same way -->
+      </div>
+    </section>
+
+    <!-- Notes PDF Section -->
+    <section class="section">
+      <h2>📄 Notes PDFs</h2>
+      <div class="chapter-list">
+        <div class="chapter-card">
+          <h3>HTML Notes PDF</h3>
+          <div class="btn-group">
+            <button class="btn btn-view" onclick="openLink('https://docs.google.com/gview?url=https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf&embedded=true')">View PDF</button>
+            <button class="btn btn-download" onclick="openLink('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf')">Download PDF</button>
+          </div>
+        </div>
+
+        <div class="chapter-card">
+          <h3>CSS Notes PDF</h3>
+          <div class="btn-group">
+            <button class="btn btn-view" onclick="openLink('https://docs.google.com/gview?url=https://www.adobe.com/support/products/enterprise/knowledgecenter/media/c4611_sample_explain.pdf&embedded=true')">View PDF</button>
+            <button class="btn btn-download" onclick="openLink('https://www.adobe.com/support/products/enterprise/knowledgecenter/media/c4611_sample_explain.pdf')">Download PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Details Section -->
+    <section class="section">
+      <h2>👨‍🎓 Student Details</h2>
+      <table class="student-table">
+        <thead>
+          <tr><th>Roll No</th><th>Name</th><th>Subject</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>101</td><td>Amit Kumar</td><td>HTML</td></tr>
+          <tr><td>102</td><td>Priya Singh</td><td>CSS</td></tr>
+          <tr><td>103</td><td>Ravi Sharma</td><td>JavaScript</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // Protect Dashboard
+    if (localStorage.getItem("teacherLoggedIn") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("teacherLoggedIn");
+      window.location.href = "login.html";
+    });
+
+    // Open links in new tab
+    function openLink(url) {
+      window.open(url, "_blank");
+    }
+  </script>
+</body>
+</html>
